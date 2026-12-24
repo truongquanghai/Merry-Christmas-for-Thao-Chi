@@ -5,7 +5,7 @@
 
 /* ===== config ===== */
 const SIGNATURE = "";               // optional: your name, shown under "With warmest wishes,"
-const PACE = 1;                     // raise (e.g. 1.3) for a slower story
+const PACE = .65;                   // raise (e.g. 1) for a slower story
 
 /* ===== utilities ===== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -93,7 +93,7 @@ const Story = (() => {
         { offset: .5, transform: at(tx, ty - 12, -tilt * .4, 1), easing: "ease-in-out" },
         { offset: .75, opacity: 1, transform: at(tx, ty, tilt * .6, 1), easing: "ease-in" },
         { offset: 1, opacity: 0, transform: at(tx, ty + 70, tilt, .9) }
-      ], { duration: 5600, delay: i * 110, fill: "both" });
+      ], { duration: 3800, delay: i * 70, fill: "both" });
     });
   }
   const clearPhotos = () => photos.forEach(img => img.getAnimations().forEach(a => a.cancel()));
@@ -183,7 +183,7 @@ const Story = (() => {
       if (overflow > letter.scrollTop) letter.scrollTo({ top: overflow + 12, behavior: reduced ? "auto" : "smooth" });
       await wait(p.textContent.length > 60 ? 3200 : 1900);
     }
-    await wait(11000); lastMagic();
+    await wait(15000); lastMagic();
   }
 
   async function lastMagic() {
@@ -191,9 +191,9 @@ const Story = (() => {
     dissolve(() => { World.finale(); activate(6); });
     await wait(2400); World.emblem();
     await wait(4800); show(6, "a");
-    await wait(3600); line(6, "a").classList.add("hide");
+    await wait(5500); line(6, "a").classList.add("hide");
     await wait(1100); show(6, "b"); World.gather(); Sound.effect("sparkle"); Sound.duck(.7);
-    await wait(8500); line(6, "b").classList.add("hide");
+    await wait(10500); line(6, "b").classList.add("hide");
     await wait(1100); show(6, "c");
     await wait(4200); show(6, "d");
     await wait(1600); offer(6);
