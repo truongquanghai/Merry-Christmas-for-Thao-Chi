@@ -11,7 +11,7 @@ const PACE = .65;                   // raise (e.g. 1) for a slower story
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const reduced = false;              // always play the full camera moves and animations
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ===== audio: autoplay; if the browser blocks it, start on the first touch, click or key ===== */
 const Sound = (() => {
@@ -240,14 +240,33 @@ function resize() {
   World.resize(stage.clientWidth, stage.clientHeight);
 }
 let resizeTimer;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); });
+const scheduleResize = () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resize, 180);
+};
+addEventListener("resize", scheduleResize, { passive: true });
+if (window.visualViewport) visualViewport.addEventListener("resize", scheduleResize, { passive: true });
 
-let last = performance.now();
+let last = performance.now(), rafId = 0;
 function frame(now) {
-  const dt = Math.max(0, (now - last) / 1000); last = now;
+  if (document.hidden) { rafId = 0; return; }
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
+  last = now;
   World.frame(dt);
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
 }
+function startRenderLoop() {
+  if (!rafId && !document.hidden) {
+    last = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  } else startRenderLoop();
+});
 
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(() => {
@@ -255,7 +274,7 @@ Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(() => {
     try { World = window.createWorld($("#world"), { reduced, onLand: () => Sound.effect("sparkle") }); }
     catch (err) { console.error(err); $("#loading").textContent = "This little world needs WebGL. Please try another browser."; return; }
     resize(); World.warmup(); World.reset();
-    last = performance.now(); requestAnimationFrame(frame);
+    last = performance.now(); startRenderLoop();
     $("#loading").classList.add("done");
     Story.intro();
   }, 60);

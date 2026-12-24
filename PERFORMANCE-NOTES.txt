@@ -1,0 +1,17 @@
+A WINTER NIGHT — PERFORMANCE UPDATE
+
+Changes
+- Added automatic device-tier detection (touch devices, low-memory devices and low-core devices use the lighter scene profile).
+- Reduced the WebGL render pixel ratio and added gradual adaptive resolution scaling.
+- Disabled real-time shadow maps, a major GPU cost on mobile devices.
+- Reduced bloom processing resolution and intensity.
+- Reduced forest instances, snow particles, stars, sparks and decorative tree detail.
+- Switched the post-processing render target to 8-bit color to reduce render-target bandwidth/memory.
+- Pauses the continuous 3D animation loop while the tab is hidden, then resumes with a fresh timestamp.
+- Caps large frame deltas to prevent simulation jumps after stalls.
+- Defers audio downloads until playback is requested and removed forced autoplay.
+- Respects the operating system's reduced-motion preference.
+
+Validation
+- script.js and world.js pass Node.js syntax checks.
+- A real-device FPS benchmark was not possible in this environment. Performance can still vary by browser, GPU, thermal state and screen resolution.
