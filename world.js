@@ -200,7 +200,7 @@ for (const mat of [needleMat, snowCardMat]) mat.onBeforeCompile = s => {
 
 const forestSpots = [];
 {
-  const count = lite ? 105 : 160, variants = [pineGeometry(6, 1.9, 17, 6), pineGeometry(7.5, 2.1, 20, 6), pineGeometry(5, 1.7, 14, 6)];
+  const count = lite ? 80 : 120, variants = [pineGeometry(6, 1.9, 17, 6), pineGeometry(7.5, 2.1, 20, 6), pineGeometry(5, 1.7, 14, 6)];
   const spots = [[], [], []];
   let tries = 0, n = 0;
   while (n < count && tries++ < 6000) {
@@ -218,7 +218,7 @@ const forestSpots = [];
         dummy.position.set(s.x, groundY(s.x, s.z) - .1, s.z); dummy.rotation.y = s.r; dummy.scale.setScalar(s.s); dummy.updateMatrix();
         m.setMatrixAt(i, dummy.matrix);
       });
-      m.receiveShadow = true; m.frustumCulled = false;      // the forest casts no shadow: far too costly scene.add(m);
+      m.receiveShadow = true; m.frustumCulled = false; scene.add(m);   // the forest casts no shadow: far too costly
     }
   });
 }
