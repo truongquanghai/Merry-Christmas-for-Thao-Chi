@@ -11,21 +11,22 @@ let reduced = opts.reduced;
 
 /* ---------- renderer: linear light, filmic tone curve, soft shadows ---------- */
 const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-let pixelRatio = Math.min(devicePixelRatio || 1, lite ? 1.4 : 1.5);
+let pixelRatio = Math.min(devicePixelRatio || 1, lite ? 1.15 : 1);
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFShadowMap;
-renderer.shadowMap.autoUpdate = false;                    // shadows refresh every other frame
 const scene = new T.Scene();
 scene.fog = new T.FogExp2(0x0c1428, .026);
 const camera = new T.PerspectiveCamera(55, 1, .1, 400);
 const pmrem = new T.PMREMGenerator(renderer);
 const envMap = pmrem.fromScene(new T.RoomEnvironment(), .04).texture;   // reflections for metal and satin
 
-const composer = new T.EffectComposer(renderer, new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: 2 }));
+const composer = new T.EffectComposer(renderer, new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: 0 }));
 composer.addPass(new T.RenderPass(scene, camera));
 const bloom = new T.UnrealBloomPass(new T.Vector2(2, 2), .42, .5, .95);
+const bloomSize = bloom.setSize.bind(bloom);
+bloom.setSize = (w, h) => bloomSize(w / 2, h / 2);        // the glow is soft, half resolution is enough
 composer.addPass(bloom);
 composer.addPass(new T.OutputPass());
 
@@ -135,7 +136,7 @@ const starMat = new T.ShaderMaterial({
 const hemi = new T.HemisphereLight(0x5d78b8, 0x1b1c2a, .85); scene.add(hemi);
 const moon = new T.DirectionalLight(0xaac2ff, 1.7);
 moon.castShadow = true;
-moon.shadow.mapSize.setScalar(lite ? 1024 : 2048);
+moon.shadow.mapSize.setScalar(1024);
 Object.assign(moon.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 80 });
 moon.shadow.bias = -.0006; moon.shadow.normalBias = .03;
 scene.add(moon, moon.target);
@@ -199,7 +200,7 @@ for (const mat of [needleMat, snowCardMat]) mat.onBeforeCompile = s => {
 
 const forestSpots = [];
 {
-  const count = lite ? 120 : 190, variants = [pineGeometry(6, 1.9, 17, 6), pineGeometry(7.5, 2.1, 20, 6), pineGeometry(5, 1.7, 14, 6)];
+  const count = lite ? 105 : 160, variants = [pineGeometry(6, 1.9, 17, 6), pineGeometry(7.5, 2.1, 20, 6), pineGeometry(5, 1.7, 14, 6)];
   const spots = [[], [], []];
   let tries = 0, n = 0;
   while (n < count && tries++ < 6000) {
@@ -217,7 +218,7 @@ const forestSpots = [];
         dummy.position.set(s.x, groundY(s.x, s.z) - .1, s.z); dummy.rotation.y = s.r; dummy.scale.setScalar(s.s); dummy.updateMatrix();
         m.setMatrixAt(i, dummy.matrix);
       });
-      m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
+      m.receiveShadow = true; m.frustumCulled = false;      // the forest casts no shadow: far too costly scene.add(m);
     }
   });
 }
@@ -528,7 +529,7 @@ beam.position.set(BOX.x, BH * .5, BOX.z); beam.frustumCulled = false; scene.add(
 const snowU = { uTime, uCam: { value: V() }, uDrift: { value: V() }, uScale: { value: 500 }, uMap: { value: dot },
   uL1: { value: V(0, 1, BOX.z) }, uI1: { value: 0 }, uL2: { value: V(TREE.x, 3, TREE.z + 2) }, uI2: { value: 0 }, uBlast: { value: -1 } };
 {
-  const n = lite ? 5000 : 9000, p = [], k = [];
+  const n = lite ? 2500 : 4000, p = [], k = [];
   for (let i = 0; i < n; i++) { p.push(rand(0, 34), rand(0, 18), rand(0, 34)); k.push(Math.pow(Math.random(), 2.2), rand(0, TAU), rand(.7, 1.3)); }
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("k", new T.Float32BufferAttribute(k, 3));
   const snow = new T.Points(g, new T.ShaderMaterial({
@@ -562,7 +563,7 @@ function glowPoints(max, size) {
   m.frustumCulled = false; scene.add(m);
   return { pos, col, g, m, flush(n) { g.setDrawRange(0, n); g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; } };
 }
-const SPARKS = lite ? 900 : 1500, sparkPts = glowPoints(SPARKS, .075);
+const SPARKS = lite ? 600 : 900, sparkPts = glowPoints(SPARKS, .075);
 const streakPos = new Float32Array(SPARKS * 6), streakCol = new Float32Array(SPARKS * 6), streakGeo = new T.BufferGeometry();
 streakGeo.setAttribute("position", new T.BufferAttribute(streakPos, 3)); streakGeo.setAttribute("color", new T.BufferAttribute(streakCol, 3));
 const streaks = new T.LineSegments(streakGeo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
@@ -774,7 +775,7 @@ function tick(h) {
 }
 
 const flicker = i => 1 + .09 * Math.sin(uTime.value * 9.3 + i * 4) + .06 * Math.sin(uTime.value * 23 + i);
-let slow = 0, odd = false;
+let slow = 0;
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 function frame(dt) {
   const span = Math.min(.05, dt), steps = Math.ceil(span * 60 - .05);    // follows the screen's refresh rate
@@ -788,11 +789,10 @@ function frame(dt) {
   // the four lamp lights follow the four lanterns closest to the viewer
   const near = lanterns.filter(l => l.z < cam.pos.z + 1).slice(0, 4);
   lanternLights.forEach((l, i) => { const s = near[i]; if (s) { l.position.set(s.x, s.y + .1, s.z); l.intensity = 3.2 * flicker(i); } else l.intensity = 0; });
-  odd = !odd; if (odd) renderer.shadowMap.needsUpdate = true;
   composer.render();
   // keep it smooth: lower the resolution if the device struggles
   slow = dt > .025 ? slow + 1 : Math.max(0, slow - 2);
-  if (slow > 45 && pixelRatio > .8) { pixelRatio *= .82; slow = 0; resize(W, H); }
+  if (slow > 45 && pixelRatio > .6) { pixelRatio *= .8; slow = 0; resize(W, H); }
 }
 function resize(w, h) {
   W = w; H = h;
@@ -807,7 +807,6 @@ function resize(w, h) {
 function warmup() {
   const hidden = [];
   scene.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } });
-  renderer.shadowMap.needsUpdate = true;
   composer.render();
   hidden.forEach(o => (o.visible = false));
 }
