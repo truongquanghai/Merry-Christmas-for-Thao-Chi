@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080D1A">
+<title>A Winter Night</title>
+<meta name="claude:search" content="An interactive Christmas greeting told in six cinematic scenes. Visitors walk a snowy forest path, open a gift box and reveal a surprise message, with soft piano music.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="1">
+<div id="stage">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div id="photos" aria-hidden="true"><img src="assets/photos/p1.jpg" alt=""><img src="assets/photos/p2.jpg" alt=""><img src="assets/photos/p3.jpg" alt=""><img src="assets/photos/p4.jpg" alt=""><img src="assets/photos/p5.jpg" alt=""></div>
+  <canvas id="ghost" aria-hidden="true"></canvas>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="dim" aria-hidden="true"></div>
+  <div id="cursor-glow" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <main id="scenes" aria-live="polite">
+    <section class="scene" data-id="1">
+      <div class="center">
+        <p class="headline reveal" data-line="a">Somewhere in this winter night...</p>
+        <p class="headline soft reveal" data-line="b">Something magical is waiting for you.</p>
+      </div>
+      <div class="actions"><button class="btn" data-action="begin">Begin the journey</button><span class="cue" aria-hidden="true"></span></div>
+    </section>
+
+    <section class="scene" data-id="2">
+      <div class="top">
+        <p class="headline reveal" data-line="a">Every winter night holds a little magic.</p>
+        <p class="headline soft reveal" data-line="b">And tonight, this little world belongs to you.</p>
+      </div>
+    </section>
+
+    <section class="scene" data-id="3">
+      <div class="top"><p class="headline reveal" data-line="a">Every little light carries a wish...</p></div>
+      <div class="actions"><button class="btn" data-action="discover">Discover your surprise</button></div>
+    </section>
+
+    <section class="scene" data-id="4">
+      <div class="center reveal-block">
+        <div class="name-wrap" data-line="a"><h1 class="sr-only">THAO CHI</h1></div>
+        <h2 class="merry fade" data-line="b">MERRY CHRISTMAS, THAO CHI!</h2>
+        <p class="gift-line reveal" data-line="c">A little surprise, made just for you.</p>
+      </div>
+      <div class="actions"><button class="btn" data-action="wish">Open your wish</button></div>
+    </section>
+
+    <section class="scene" data-id="5">
+      <div class="letter" tabindex="0">
+        <article>
+          <p class="salute">Dear Thao Chi,</p>
+          <p>May this Christmas bring you countless little moments of happiness, peaceful days, and beautiful memories.</p>
+          <p>May you always find reasons to smile, strength to overcome difficult days, and warmth in the people around you.</p>
+          <p>I hope that even the smallest things in life will bring you unexpected joy.</p>
+          <p>May your heart always be filled with kindness, your days with laughter, and your future with wonderful possibilities.</p>
+          <p>Wishing you a peaceful, cozy, and truly magical Christmas.</p>
+          <p class="sign">With warmest wishes,</p>
+          <p class="signature"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene" data-id="6">
+      <div class="finale">
+        <p class="headline reveal slot" data-line="a">Wait... one last thing.</p>
+        <p class="headline reveal slot" data-line="b">May your days be merry, your heart be warm, and your dreams come true.</p>
+        <div class="slot closing fade" data-line="c">
+          <p>Some gifts come in beautiful boxes. Others come as unforgettable moments.</p>
+          <p>This little moment was created just for you, THAO&nbsp;CHI.</p>
+          <p class="merry">Merry Christmas! ♡</p>
+        </div>
+      </div>
+      <div class="actions">
+        <p class="made fade" data-line="d">Made with a little Christmas magic, just for THAO&nbsp;CHI. ♡</p>
+        <button class="btn" data-action="again">Experience again</button>
+      </div>
+    </section>
+  </main>
+
+  <ol id="progress" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+  <p id="loading" role="status">Gathering the snow…</p>
+  <noscript><p class="noscript">Please enable JavaScript to open this little surprise.</p></noscript>
+</div>
+<audio id="music" src="assets/silent-night.mp3" loop autoplay playsinline preload="auto"></audio>
+<audio id="sfx-open" src="assets/magic-open.mp3" preload="auto"></audio>
+<audio id="sfx-sparkle" src="assets/sparkle.mp3" preload="auto"></audio>
+<script src="vendor/three.bundle.js"></script>
+<script src="vendor/name-glyphs.js"></script>
+<script src="world.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
